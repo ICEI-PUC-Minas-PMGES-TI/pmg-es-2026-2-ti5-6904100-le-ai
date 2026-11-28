@@ -41,7 +41,7 @@ Cada feature pertence a um serviço, definido pela decomposição de `../orquest
 
 - [OpenAPI por serviço](../api/README.md): contratos HTTP implementados e planejados, com estado explícito por operação.
 - [Mensageria](../mensageria/README.md): envelope, catálogo e JSON Schemas canônicos dos eventos.
-- [DER implantado](../diagramas/DER.md): baseline de 59 tabelas de domínio e 9 VIEWs de contrato aplicada no Neon em 16/09/2026. Com as migrations dos Períodos 1 e 2, são **62 tabelas e 10 VIEWs** em 25/10/2026.
+- [DER implantado](../diagramas/DER.md): baseline de 59 tabelas de domínio e 9 VIEWs de contrato aplicada no Neon em 16/09/2026. Com as migrations dos Períodos 1 a 3, são **65 tabelas e 12 VIEWs** na versão final (conferido no banco de DES em 28/11/2026).
 - [Período 1](periodo-1/README.md): divisão das dez features em cinco frentes verticais, ordem de execução e [fechamento do período](periodo-1/README.md#fechamento-do-período-1-29092026).
 - [Período 2](periodo-2/README.md): divisão das 14 features entre cinco pessoas e [situação em 25/10/2026](periodo-2/README.md#situação-em-25102026).
 - [Período 3](periodo-3/README.md): as sete opcionais e o [fechamento do período e da Sprint 6](periodo-3/README.md#fechamento-do-período-3-e-da-sprint-6-28112026).
@@ -56,7 +56,7 @@ Granularidade atual: features "maiores" — cerca de uma por módulo de RF, por 
 
 - **Período 1:** as 10 prioritárias foram para a `main` em 29/09/2026 (PR #45, release `v0.1.0`). Detalhe no [fechamento do Período 1](periodo-1/README.md#fechamento-do-período-1-29092026).
 - **Período 2:** as 14 desejáveis foram para a `main` em 03/11/2026 (releases `v0.2.0` e `v0.2.1`, esta com a correção do APK). Detalhe na [situação do Período 2](periodo-2/README.md#situação-em-25102026).
-- **Período 3:** as 7 opcionais foram para a `main` em 24/11/2026 (PR #70, release `v0.3.0`), seguidas do refinamento do card da estante em 27/11/2026. Detalhe no [fechamento do Período 3](periodo-3/README.md#fechamento-do-período-3-e-da-sprint-6-28112026).
+- **Período 3:** as 7 opcionais foram para a `main` em 24/11/2026 (PR #70, release `v0.3.0`), seguidas do refinamento do card da estante em 27/11/2026, que entrou na release final `v0.4.0` (28/11/2026). Detalhe no [fechamento do Período 3](periodo-3/README.md#fechamento-do-período-3-e-da-sprint-6-28112026).
 
 O estado de cada feature fica no arquivo dela.
 
