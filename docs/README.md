@@ -86,6 +86,12 @@ _**Resumo**. O Lê Ai é um aplicativo social de leitura, no modelo Skoob/Letter
    9.8. Lacunas conhecidas <br />
    9.9. Riscos <br />
 
+10. [Encerramento do Projeto](10.encerramento.md#encerramento "Encerramento do Projeto") <br />
+   10.1. Objetivo do projeto <br />
+   10.2. Resumo do projeto <br />
+   10.3. Artefatos entregues <br />
+   10.4. Conclusões <br />
+
 [Ferramentas](#ferramentas "Ferramentas")<br />
 
 <a name="ferramentas"></a>

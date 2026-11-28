@@ -135,6 +135,23 @@ encerramento.
 > Pendência: parte das atribuições da equipe da qualidade é proposta deste plano, sem registro anterior
 > no repositório (ver a pendência da seção 4 do `.md`). O grupo confirma antes da entrega.
 
+## Termo de Encerramento do Projeto
+
+Elaborado em **28/11/2026**, com a release final `v0.4.0`. Segue o template da disciplina (quatro
+seções): objetivo do projeto conforme o TAP, resumo com prazo e custo, artefatos entregues e
+conclusões, com sete lições aprendidas. A versão oficial do Trabalho Interdisciplinar, no mesmo
+template, é a seção 10 do documento da disciplina ([`docs/10.encerramento.md`](../../docs/10.encerramento.md)),
+com `.docx`/`.pdf` em [`../encerramento/`](../encerramento/README.md).
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| [`termo_de_encerramento_do_projeto.md`](termo_de_encerramento_do_projeto.md) | **Versão canônica**, com o controle de versões. Toda alteração começa aqui. |
+| [`termo_de_encerramento_do_projeto.docx`](termo_de_encerramento_do_projeto.docx) | Template da disciplina preenchido. **Derivado** do `.md`, gerado por [`code/scripts/encerramento/`](../../code/scripts/encerramento/README.md). |
+| [`termo_de_encerramento_do_projeto.pdf`](termo_de_encerramento_do_projeto.pdf) | Versão para entrega, em quatro páginas A4. **Derivado** do `.docx`. |
+
+> Pendência: as lições aprendidas foram tiradas do que está registrado no repositório (atas, PRs,
+> plano de testes e ATAM). O grupo confirma ou ajusta antes da entrega.
+
 ## Processo e planejamento
 
 O processo de trabalho (branches, Definition of Done, rituais, prazos e períodos) não vive aqui — é fonte de verdade em [`../../docs/orquestador/plano-de-projeto.md`](../../docs/orquestador/plano-de-projeto.md). O acompanhamento das 37 features está no quadro Kanban do projeto: https://github.com/orgs/ICEI-PUC-Minas-PMGES-TI/projects/738
