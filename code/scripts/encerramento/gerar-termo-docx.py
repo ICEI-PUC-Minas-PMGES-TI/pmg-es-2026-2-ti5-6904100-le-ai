@@ -68,6 +68,46 @@ if com_professores:
 corpo.append(par('', after=0))
 
 bloco = []
+tabela = []
+LARGURA = 8504  # área útil do template: 11906 - 2 × 1701 (DXA)
+
+
+def celula(texto, largura, cabecalho, direita):
+    sombra = '<w:shd w:val="clear" w:color="auto" w:fill="D9D9D9"/>' if cabecalho else ''
+    jc = 'right' if direita and not cabecalho else 'left'
+    return (f'<w:tc><w:tcPr><w:tcW w:w="{largura}" w:type="dxa"/>{sombra}</w:tcPr>'
+            f'<w:p><w:pPr><w:spacing w:before="20" w:after="20"/><w:jc w:val="{jc}"/>{rpr(cabecalho, size=18)}</w:pPr>'
+            f'{runs(texto, bold=cabecalho, size=18)}</w:p></w:tc>')
+
+
+def descarregar_tabela():
+    if not tabela:
+        return
+    linhas_t = [[c.strip() for c in t.strip().strip('|').split('|')] for t in tabela]
+    alinhamento = linhas_t[1] if len(linhas_t) > 1 and set(''.join(linhas_t[1])) <= set('-: ') else None
+    dados = [linhas_t[0]] + (linhas_t[2:] if alinhamento else linhas_t[1:])
+    direita = [a.strip().endswith(':') for a in alinhamento] if alinhamento else [False] * len(dados[0])
+    n = len(dados[0])
+    def limpo(t):
+        return re.sub(r'[*`]', '', t)
+    # peso pelo texto mais longo da coluna, mas nunca menor que a maior palavra (evita quebrar datas)
+    pesos = [max(12, max(len(w) for r in dados for w in limpo(r[i] if i < len(r) else '').split() or ['']) * 7 // 5 + 6,
+                 min(60, max(len(limpo(r[i] if i < len(r) else '')) for r in dados))) for i in range(n)]
+    larguras = [int(LARGURA * p / sum(pesos)) for p in pesos]
+    larguras[-1] += LARGURA - sum(larguras)
+    bordas = ''.join(f'<w:{b} w:val="single" w:sz="4" w:space="0" w:color="808080"/>'
+                     for b in ('top', 'left', 'bottom', 'right', 'insideH', 'insideV'))
+    xml = (f'<w:tbl><w:tblPr><w:tblW w:w="{LARGURA}" w:type="dxa"/><w:tblBorders>{bordas}</w:tblBorders>'
+           '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/>'
+           '<w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>'
+           + ''.join(f'<w:gridCol w:w="{w}"/>' for w in larguras) + '</w:tblGrid>')
+    for i, r in enumerate(dados):
+        cab = i == 0
+        xml += ('<w:tr>' + ('<w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>' if cab else '<w:trPr><w:cantSplit/></w:trPr>')
+                + ''.join(celula(r[j] if j < len(r) else '', larguras[j], cab, direita[j]) for j in range(n)) + '</w:tr>')
+    corpo.append(xml + '</w:tbl>')
+    corpo.append(par('', after=60))
+    tabela.clear()
 
 
 def descarregar():
@@ -80,6 +120,11 @@ for l in linhas:
     s = l.strip()
     if s.startswith('## Controle'):
         break
+    if s.startswith('|'):
+        descarregar()
+        tabela.append(s)
+        continue
+    descarregar_tabela()
     if (not s or s.startswith('<a name') or s.startswith('# ') or s.startswith('_')
             or s.startswith('**Componentes') or s.startswith('**Professores')):
         descarregar()
@@ -105,6 +150,7 @@ for l in linhas:
     else:
         bloco.append(s)
 descarregar()
+descarregar_tabela()
 
 with zipfile.ZipFile(tpl) as zin:
     doc = zin.read('word/document.xml').decode('utf-8')

@@ -73,7 +73,7 @@ Alocação de stack por serviço **decidida pela equipe em 02/09/2026**: `identi
 │   │   ├── documento-de-arquitetura.md
 │   │   └── documento-de-design.md
 │   ├── README.md             # capa/SUMÁRIO do documento da disciplina
-│   ├── 1.apresentacao.md … 10.encerramento.md  # docs da disciplina (DERIVADOS)
+│   ├── 1.apresentacao.md … 9.plano_de_testes.md  # docs da disciplina (DERIVADOS)
 │   ├── api/                  # um spec OpenAPI por serviço
 │   ├── mensageria/           # envelope, catálogo e JSON Schemas canônicos
 │   ├── design/               # prompts de tela e protótipos — + AGENTS.md e CLAUDE.md
@@ -89,7 +89,7 @@ Alocação de stack por serviço **decidida pela equipe em 02/09/2026**: `identi
 │       ├── acervo/           # + AGENTS.md
 │       ├── leitura/          # + AGENTS.md
 │       └── social/           # + AGENTS.md
-├── assets/                   # atas, contribuição semanal, gerência, ATAM e encerramento
+├── assets/                   # atas, contribuição semanal, gerência e ATAM
 └── divulge/                  # apresentação e vídeo
 ```
 
