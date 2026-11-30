@@ -6,7 +6,15 @@
 
 | Reunião | Etapa 1 (rascunho) | Etapa 2 (final + PR) | Arquivos |
 |---|---|---|---|
-| a definir pelo Renato | — | — | — |
+| 10/11, 17/11 e 24/11/2026 (terças, 12h00, Google Meet; os cinco presentes; secretário Vicenzo) | **rascunho feito em 30/11/2026**, só com o que o repositório registra (decisão do Renato). Decisão confirmada pelo Renato: F-REC-ALG e F-GAM-OPC puderam entrar depois do congelamento de 17/11 | **falta**: aprovação do Renato, `.docx` no template de 30/10, `.pdf`, linha no `assets/atas/README.md` e linha na contribuição semanal da semana 4; commit direto na `main` | `assets/atas/ATA-2026-11-10.md`, `ATA-2026-11-17.md` e `ATA-2026-11-24.md` |
+
+**Dúvidas em aberto (30/11/2026), a responder antes da etapa 2:**
+
+1. Credencial do Firebase no Render e push num Android físico (ata de 24/11): o rascunho põe o Kayke (dono da F-NOT-OPC), mas quem registrou o deploy foi o Vicenzo. Quem fez?
+2. Divisão das tarefas na ata de 17/11 (Renato: ATAM, telas, lista de riscos e plano de comunicação; Henrique: plano de qualidade; Vicenzo: fechamento de 24/11) veio de quem fez cada coisa. Foi o combinado?
+3. Vídeo (ata de 24/11): responsável "Grupo", prazo 01/12. Nomear alguém?
+
+**Como gerar o `.docx`:** o de 30/10 é uma tabela única (título, data, hora, local, participantes com assinatura, pauta, notas e decisões, pendências com descrição, data e responsável), precedida dos parágrafos "Nome do Projeto" e "Assunto". Clonar a linha de pendência para o número de itens; a coluna "Feito (S/N)" do `.md` não vai para o `.docx`. PDF pelo Word (Salvar como PDF).
 
 Quem terminar uma etapa atualiza esta tabela e a linha E6-07 do [`README.md`](README.md).
 
