@@ -36,11 +36,15 @@ Realizado scaffolding dos microsserviços acervo e leitura (NestJS)
 Realizado TLS explícito no Pool pg e erro real no health (Neon)
 Realizado log da causa real do erro de banco e devolve health genérico
 Realizado instalação devDependencies no build do render.yaml
+Realizado DERs atualizados e conclusão de pendências
+Realizado telas atualizadas após o fechamento de pendências
 
-### Semana 3 (16/09 - 22/09)
+# Sprint 4
 
-Realizado modelo físico do DER aplicado no Neon
-Realizado DATABASE_USERNAME e DATABASE_PASSWORD nos serviços Spring do render.yaml
+### Semana 1 (16/09 - 22/09)
+
+Realizado modelo físico do DER aplicado no Neon (59 tabelas e 9 views, PR #39)
+Realizado DATABASE_USERNAME e DATABASE_PASSWORD nos serviços Spring do render.yaml (PR #40)
 Realizado atualização da P0-MSG e suas implicações
 Realizado carga inicial do dump OpenLibrary com normalização e assuntos (F-ACV-INGESTAO)
 Realizado cadastro, edição e consulta autorizada de livro pessoal no acervo (F-ACV-CADASTRO)
@@ -50,6 +54,7 @@ Realizado busca externa resiliente da importação por ISBN
 Realizado prompts de tela de F-ACV-CADASTRO
 Realizado prompts de tela do período 1 de F-AUT, F-PERFIL, F-FEED e F-NOT
 Realizado telas faltantes do período 1
+Realizado registro do dono e do estado real de F-ACV-INGESTAO e F-ACV-CADASTRO
 Realizado consumidor de livro.importacao_solicitada no runtime AMQP
 Realizado correção do handler de mensageria recebendo o tx do recibo nos consumidores Nest
 Realizado replay idempotente de editar, excluir e reprocessar no acervo
@@ -66,7 +71,7 @@ Realizado AMQP_ENABLED=true nos quatro serviços do render.yaml
 Realizado preset unsigned leai_capas no .env.example do mobile
 Realizado atualização de F-ACV-CADASTRO e F-ACV-INGESTAO com o estado de 22/09
 
-### Semana 4 (23/09 - 29/09)
+### Semana 2 (23/09 - 29/09)
 
 Realizado correções do aceite de 23/09 em F-ACV-CADASTRO e F-ACV-INGESTAO (acervo, ingestão, web e mobile)
 Realizado correções do teste de 23/09 à noite: fontes de metadados que se completam e modo escuro na web
@@ -76,7 +81,7 @@ Realizado componentes de F-ACV-CADASTRO no documento de design
 Realizado Thriller como assunto próprio e autobiografia em Biografia na ingestão (31 assuntos curados)
 Realizado registro da carga real do acervo (~11k livros) e RNF-DES-04
 Realizado merge de F-ACV-CADASTRO e F-ACV-INGESTAO em desenvolvimento (PR #41)
-Realizado alocação dos donos das features conforme as issues do GitHub
+Realizado alocação dos donos das features conforme as issues do GitHub, com os donos de P0-MSG, P0-DS e P0-INFRA
 Realizado correção do título e da limpeza do fluxo ao salvar livro pessoal (web e mobile)
 Realizado regra do protótipo renderizado como fonte visual da implementação
 Realizado CI sem build em mudança só de markdown
@@ -86,7 +91,7 @@ Realizado ícone do app e nome "Lê Aí" no launcher e favicon na web
 Realizado curtida otimista no feed da web e do app
 Realizado ajustes de interface no mobile em notificações, comentários, respostas, sheet de nota e sino do header
 Realizado título "Privacidade" na política de privacidade no celular
-Realizado personas e diagramas renderizados
+Realizado personas e diagramas renderizados, com correção da persona 4
 Realizado alteração do público-alvo de 18-30 anos para 18 anos ou mais
 Realizado nova imagem da mulher saindo
 Realizado prompts de design do período 2 (lotes 1, 2, 3 e 5)
@@ -158,3 +163,7 @@ Realizado F-GAM-OPC no plano de testes e estado real do push nas features
 Realizado roteiro do deploy na main e merge da F-GAM-OPC (PR #69)
 Realizado revisão do PR #68 (F-REC-ALG) com as correções no social, na web e no app, migration 0007 aplicada em dev e merge na desenvolvimento
 Realizado merge do fechamento do Período 3 na main (PR #70), validação do push e do lembrete em DES e release v0.3.0
+
+### Semana 4 (25/11 - 01/12)
+
+Realizado relatório de contribuição semanal de todas as sprints, padronizado com o calendário dos outros integrantes
