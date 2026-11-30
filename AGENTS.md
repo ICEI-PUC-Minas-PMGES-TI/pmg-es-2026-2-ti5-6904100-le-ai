@@ -89,7 +89,7 @@ Alocação de stack por serviço **decidida pela equipe em 02/09/2026**: `identi
 │       ├── acervo/           # + AGENTS.md
 │       ├── leitura/          # + AGENTS.md
 │       └── social/           # + AGENTS.md
-├── assets/                   # atas, contribuição semanal, artefatos
+├── assets/                   # atas, contribuição semanal, gerência e ATAM
 └── divulge/                  # apresentação e vídeo
 ```
 

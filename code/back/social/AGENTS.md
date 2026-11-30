@@ -51,6 +51,19 @@ Feitas por F-AVA com autorização do Renato e **mergeadas na `desenvolvimento` 
 - **Flyway no banco de dev:** a migration é aplicada na próxima vez que alguém subir o `social` local a partir da `desenvolvimento`. Migration nova no `social` precisa de versão maior que `V20260927002000`, ou o Flyway recusa a ordem.
 - **Ordem dos eventos:** o despachante do `leitura` segura só a linha que falhou, então um `resenha.excluida` pode chegar antes do `resenha.publicada` da mesma resenha. Hoje o `excluida` vira no-op e o `publicada` cria a atividade depois. É raro; fica registrado.
 
+### 19/11/2026 — F-GAM-OPC (Vicenzo): notificação `LEMBRETE_SEQUENCIA`
+
+Quem cria um tipo de notificação entrega o mapeamento no consumidor. Avisar o Kayke.
+
+- **Tipo `LEMBRETE_SEQUENCIA`** (`lembrete_sequencia`, que o CHECK já aceitava, então **sem migration**): o tipo entra em `TipoNotificacao`, e `TipoPreferenciaNotificacao` passa a apontar para ele.
+- **`EventoDeNotificacao`:** uma linha nova no exchange do `leitura`, sem ator, copiando `sequenciaAtual` e `dataLocal` para o snapshot (`DadosDeNotificacao`).
+- **Frase em `RedacaoDeNotificacao`:** "Sua sequência está em N dias e hoje ainda não tem leitura registrada.", com singular em 1 dia. A resposta sai sem ator, livro e ação; o push usa a mesma frase.
+- **Constante e schema:** `EVENTO_LEMBRETE_SEQUENCIA`, schema no `MessageValidator` e cópia de `lembrete.sequencia.v1.schema.json`.
+- **Deduplicação:** a chave de negócio `sequencia:<usuarioId>:lembrete:<dataLocal>` segura o mesmo dia; o produtor já deduplica pelo `eventId`.
+- **Testes:**
+  - os parametrizados por evento passam a cobrir o tipo pela fixture `EventosDeNotificacaoDeTeste`;
+  - os casos próprios ficam em `ConsumidorDeNotificacaoIntegracaoTest`, `ConsumidorDeNotificacaoBrokerTest` (binding e DLQ), `NotificacaoControllerIntegracaoTest` e `RedacaoDeNotificacaoTest`.
+
 ### 08/10/2026 — F-CONTA-2 (Henrique): consumidor de `conta.excluida`
 
 Previsto na [divisão do Período 2](../../../docs/plano-de-desenvolvimento/periodo-2/README.md#o-que-ainda-cruza-entre-pessoas): o dono da F-CONTA-2 escreve os consumidores da exclusão nos três serviços. Avisar o Kayke.
@@ -108,6 +121,15 @@ Plano em `plano-F-MOD-OPC.md`, na branch `renato-features` (pasta `docs/plano-de
 - **07/11/2026, segunda rodada da revisão do PR #61:**
   - **Precedência das intenções (Renato):** `ModeracaoRepository.comandosAnteriores` (era `comandosPendentes`) só traz as intenções reservadas **antes** da atual, por `(criado_em, id)`. A antiga que retoma depois nunca resolve nem cancela a mais nova; a mais nova resolve as antigas antes de rodar, e a resolução é definitiva no `identidade`. `ServicoDeModeracao.idDoComando` ficou público para o teste reservar as intenções na ordem (`antigaNaoCancelaNova`, `novaCancelaAntiga`).
   - **Versão da apresentação do comentário (Kayke):** `ComentarioResposta.versao`, só para o autor (nulo para os outros): hash de 22 caracteres do texto mascarado e das posições mascaradas (`MascaraDeMencoes.versao`), sem o username oculto. O PATCH recebe `EditarComentarioRequisicao.versao`, e `ServicoDeInteracao.editar` recusa com 409 **`COMENTARIO_DESATUALIZADO`** (`CodigoErro`) a versão diferente da atual, ou a ausente quando o comentário tem menção gravada. Sem menção gravada, cliente sem versão continua editando. A web (`ModalComentarios.vue`, `services/social.ts`) e o app (`folha_comentarios.dart`, `social_service.dart`) mandam a versão e mostram a mensagem de recarregar. Testes: `OcultacaoDeContaSuspensaIntegracaoTest` (`edicaoDepoisDaReativacaoPedeRecarga`, `edicaoDepoisDaSuspensaoPedeRecarga`, `versaoObrigatoriaComMencao`), `MascaraDeMencoesTest.versao` e o `InteracaoControllerIntegracaoTest.edicaoNotificaSoDestinatarioNovo`, que passou a mandar a versão. **Armadilha:** teste novo que edite comentário com menção precisa mandar a `versao` lida da listagem ou da resposta anterior.
+
+### 10/11/2026 — F-REC-ALG (Henrique): sugestões algorítmicas e descarte em lote
+
+Feature em [`feature-F-REC-ALG.md`](../../../docs/plano-de-desenvolvimento/periodo-3/feature-F-REC-ALG.md). Avisar o Kayke: fica no pacote `recomendacao/`, ao lado da P2P dele, sem mexer no que já existia além de dois métodos novos no `RecomendacaoRepository`.
+
+- **Sem migration.** `sugestao_descartada` existe desde o DER e o `ConsumidorDeContaExcluida` já a limpa.
+- **`SugestaoRepository`:** duas consultas em SQL puro sobre VIEWs (`identidade.v_seguimento_aceito_v1`, `v_perfil_referencia_v1`, `leitura.v_estante_publica_v1`, `v_nota_publicacao_v1`, `acervo.v_livro_recomendacao_v1` e a nova `acervo.v_livro_autor_recomendacao_v1`), com `NamedParameterJdbcTemplate`. Calculadas em tempo de consulta, sem tabela derivada (REQUISITOS §10.7). **Armadilha:** `v_livro_recomendacao_v1` tem uma linha por livro-assunto e monta o autor por subconsulta; por isso as consultas escolhem os ids e a página primeiro e só depois buscam título, autor e capa (`JOIN LATERAL ... LIMIT 1`). Não junte a VIEW direto na listagem.
+- **`ServicoDeSugestao`:** pisos e tamanhos por `leai.sugestoes.*` (`SUGESTOES_*` no ambiente), texto do motivo (`textoDoMotivo`) e página com uma linha a mais para saber se há próxima. `SugestaoController`: `GET /recomendacoes/sugestoes`, `POST /recomendacoes/sugestoes/{livroId}/descartar` (sem `Idempotency-Key`, a unicidade basta), `GET /recomendacoes/recebidas/restantes` e `POST /recomendacoes/descartar-lote` (`DESCARTAR_RECOMENDACOES_DO_LIVRO`).
+- **Testes:** `MassaDeSugestao` estende a `MassaDeRecomendacao` com série, assunto, autor, as duas VIEWs do acervo e `leitura.nota` (mesma definição das outras classes: `CREATE OR REPLACE VIEW` não remove colunas). `SugestaoControllerIntegracaoTest`.
 
 ### 16/11/2026 — E6-02 (Renato): testes das lacunas da moderação
 

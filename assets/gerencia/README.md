@@ -100,16 +100,57 @@ e os que apareceram nas atas.
 > Os riscos do `.md` e da planilha precisam bater: mudança começa no `.md` e é repetida na planilha na
 > mesma passada.
 
-## Relatório de Encerramento
+## Plano de Comunicação
 
-**Rascunho de 19/11/2026**, ainda não revisado pelo grupo. Compara o planejado no TAP nº 01, na
-Declaração de Escopo, na EAP, no orçamento e no plano de projeto com o realizado até 19/11/2026, citando
-a fonte de cada número e de cada data. Fecha depois de 24/11, com a release final, a produção, o pitch e
-as respostas do grupo (lições aprendidas, horas e aceite).
+Elaborado em **23/11/2026**. Para cada entregável, registra o público-alvo, o método de comunicação, a
+frequência e o responsável, além das ferramentas (WhatsApp, Google Meet, GitHub e Canvas), dos papéis
+e dos princípios gerais, entre eles a LGPD. As linhas de plano de qualidade, checklists de inspeção e
+plano de aquisições do template foram mapeadas para o Plano de Testes, o Definition of Done com a
+revisão de PR e o orçamento, que cumprem esses papéis no projeto.
 
 | Arquivo | Conteúdo |
 | --- | --- |
-| [`relatorio_de_encerramento.md`](relatorio_de_encerramento.md) | **Rascunho.** Dez seções (identificação, objetivos, escopo, cronograma, custos, qualidade, riscos, lições aprendidas, situação final e aceite), com os marcadores do que falta. O `.docx`/`.pdf` sai no fechamento. |
+| [`plano_de_comunicacao.md`](plano_de_comunicacao.md) | **Versão canônica**: matriz de comunicação, ferramentas, papéis, princípios e controle de mudança. |
+| [`plano_de_comunicacao.docx`](plano_de_comunicacao.docx) | Template da disciplina preenchido. **Derivado** do `.md`. |
+| [`plano_de_comunicacao.pdf`](plano_de_comunicacao.pdf) | Versão para entrega, em três páginas A4. **Derivado** do `.docx`. |
+
+> Os riscos de comunicação já estão cobertos pela lista de riscos (R3: aviso no grupo antes de mexer em
+> serviço de outro dono; R9: segredos e dados pessoais), que não precisou mudar.
+
+## Plano de Qualidade
+
+Elaborado em **09/11/2026**, na abertura do Período 3. Lista os artefatos verificados, o tipo de
+revisão de cada um (classificação do template: informal, apresentação, *walkthrough*, revisão técnica
+e revisão técnica formal), datas, responsáveis, métricas e ação para não conformidade, além das normas,
+do ambiente, da equipe e dos processos de qualidade. Não cria processo novo: organiza o que o
+[`plano-de-projeto.md`](../../docs/orquestador/plano-de-projeto.md) e o
+[`9.plano_de_testes.md`](../../docs/9.plano_de_testes.md) já definem e planeja as verificações até o
+encerramento.
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| [`plano_de_qualidade.md`](plano_de_qualidade.md) | **Versão canônica**: as cinco seções do template, rastreabilidade e pendências. |
+| [`plano_de_qualidade.docx`](plano_de_qualidade.docx) | Template da disciplina (`Template Plano de Qualidade`) preenchido, em paisagem. **Derivado** do `.md`. |
+
+> Pendência: parte das atribuições da equipe da qualidade é proposta deste plano, sem registro anterior
+> no repositório (ver a pendência da seção 4 do `.md`). O grupo confirma antes da entrega.
+
+## Termo de Encerramento do Projeto
+
+Elaborado em **28/11/2026**, com a release final `v0.4.0`. Segue o template da disciplina (quatro
+seções): objetivo do projeto conforme o TAP, resumo com prazo e custo, artefatos entregues e
+conclusões. É o termo de encerramento único do projeto, para Gerência de Projetos e para o
+Trabalho Interdisciplinar: além da linha de base do TAP, do escopo, dos marcos, dos custos e dos riscos,
+traz a solução técnica, a avaliação da arquitetura e dez lições aprendidas.
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| [`termo_de_encerramento_do_projeto.md`](termo_de_encerramento_do_projeto.md) | **Versão canônica**, com o controle de versões. Toda alteração começa aqui. |
+| [`termo_de_encerramento_do_projeto.docx`](termo_de_encerramento_do_projeto.docx) | Template da disciplina preenchido. **Derivado** do `.md`, gerado por [`code/scripts/encerramento/`](../../code/scripts/encerramento/README.md). |
+| [`termo_de_encerramento_do_projeto.pdf`](termo_de_encerramento_do_projeto.pdf) | Versão para entrega, em A4. **Derivado** do `.docx`. |
+
+> Pendência: as lições aprendidas foram tiradas do que está registrado no repositório (atas, PRs,
+> plano de testes e ATAM). O grupo confirma ou ajusta antes da entrega.
 
 ## Processo e planejamento
 

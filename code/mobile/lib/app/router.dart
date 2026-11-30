@@ -22,6 +22,7 @@ import '../features/estatisticas/estatisticas_service.dart';
 import '../features/estatisticas/rotas_estatisticas.dart';
 import '../features/descobrir/descobrir_page.dart';
 import '../features/recomendacoes/rotas_recomendacoes.dart';
+import '../features/recomendacoes/sessao_do_descarte_em_lote.dart';
 import '../core/config/app_config.dart';
 import '../core/network/api_client.dart';
 import '../features/estante/busca_na_estante.dart';
@@ -41,6 +42,7 @@ import '../features/perfil/widgets_de_identidade.dart';
 import '../features/progresso/rotas_progresso.dart';
 import '../features/sessao/rotas_sessao.dart';
 import '../features/sessao/sessao_controller.dart';
+import '../features/sequencia/rotas_sequencia.dart';
 import '../features/sequencia/sequencia_do_perfil.dart';
 import '../features/sequencia/sequencia_service.dart';
 import 'shell_autenticado.dart';
@@ -149,6 +151,8 @@ GoRouter buildRouter({
       );
   final sessaoDeLeitura = depsDeProgresso.sessao;
   sessaoDeLeitura?.acompanharConta(sessionController);
+  // F-REC-ALG: a contagem e a recusa da pergunta de descarte em lote saem junto com a conta.
+  acompanharContaDoDescarteEmLote(sessionController);
   return GoRouter(
     initialLocation: rotaVerificandoSessao,
     refreshListenable: Listenable.merge(<Listenable>[sessionController, ?sessaoDeLeitura]),
@@ -259,6 +263,14 @@ GoRouter buildRouter({
                   aoBuscarNoAcervo: (termo) => context.go(
                     Uri(path: '/descobrir', queryParameters: <String, String>{'q': termo}).toString(),
                   ),
+                  // F-GAM-OPC: o lembrete de sequência chega com `?lembrete=sequencia`.
+                  lembreteDeSequencia:
+                      state.uri.queryParameters[parametroDoLembrete] == valorDoLembreteDeSequencia,
+                  aoConsumirLembrete: () => context.go(rotaEstante),
+                  // Capa e título do card: a página do livro fica na aba Estante.
+                  aoAbrirLivro: (livroId, {required pessoal}) => context.push(
+                    pessoal ? rotaLivroPessoalNaEstante(livroId) : '$rotaEstante/livro/$livroId',
+                  ),
                 ),
                 routes: <RouteBase>[
                   GoRoute(
@@ -272,6 +284,15 @@ GoRouter buildRouter({
                     ),
                   ),
                   ...rotasDaEstante(deps, servicoDeEstante, progresso: depsDeProgresso),
+                  // O livro oficial aberto pelo card da estante fica na aba Estante
+                  // (pagina-do-livro.md §4.1: o item ativo é a aba de origem).
+                  rotaDoLivroOficial(
+                    deps,
+                    raiz: rotaEstante,
+                    estante: servicoDeEstante,
+                    progresso: depsDeProgresso,
+                    social: depsDeFeed.social,
+                  ),
                   rotaDoProgresso(depsDeProgresso, servicoDeEstante),
                   rotaDeNotificacoes(depsDeNotificacoes, rotaEstante),
                 ],
@@ -355,6 +376,11 @@ GoRouter buildRouter({
                   aoVerEstante: () => context.go(rotaEstante),
                   aoVerLivrosLidos: () =>
                       context.go('$rotaEstante?status=${StatusEstante.lido.valor}'),
+                  // Como as resenhas do perfil: o oficial abre na aba Perfil; o pessoal, na Estante,
+                  // onde o dono chega a ele.
+                  aoAbrirLivro: (livroId, {required pessoal}) => pessoal
+                      ? context.go(rotaLivroPessoalNaEstante(livroId))
+                      : context.push('/perfil/livro/$livroId'),
                   estante: servicoDeEstante,
                   alteracoesDoProgresso: depsDeProgresso.servico.alteracoes,
                   resenhas: (usuarioId) =>
@@ -363,9 +389,13 @@ GoRouter buildRouter({
                   sequencia: () => SequenciaDoPerfil(
                     servico: servicoDeSequencia,
                     alteracoes: depsDeProgresso.servico.alteracoes,
+                    // F-GAM-OPC: o bloco abre o calendário empilhado sobre o perfil.
+                    aoAbrirCalendario: () => context.push<void>(rotaCalendarioDaSequencia),
                   ),
                   estatisticas: () => secaoDasEstatisticas(context, depsDeEstatisticas),
                   desafios: () => secaoDosDesafios(context, depsDeDesafios),
+                  // Seguidor novo e pedidos atualizam os contadores com a aba já aberta.
+                  eventosDeNotificacoes: depsDeNotificacoes.canal.eventos,
                 ),
                 routes: <RouteBase>[
                   ...rotasDoPerfil(
@@ -402,10 +432,16 @@ GoRouter buildRouter({
                   ),
                   ...rotasDeCatalogo(deps, raiz: '/perfil'),
                   rotaDeNotificacoes(depsDeNotificacoes, rotaPerfilRaiz),
+                  rotaDoCalendarioDaSequencia(
+                    servicoDeSequencia,
+                    fila: depsDeProgresso.fila,
+                    alteracoes: depsDeProgresso.servico.alteracoes,
+                  ),
                   GoRoute(
                     path: 'configuracoes',
                     builder: (context, state) => ConfiguracoesPage(
                       authService: authService,
+                      perfilService: depsDePerfil.servico,
                       aoVoltar: () => context.go('/perfil'),
                       aoAlterarSenha: () => context.go('$rotaConfiguracoes/alterar-senha'),
                       aoAbrirNotificacoes: () => context.go('$rotaConfiguracoes/notificacoes'),

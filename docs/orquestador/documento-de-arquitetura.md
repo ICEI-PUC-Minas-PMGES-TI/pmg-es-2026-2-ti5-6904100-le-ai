@@ -1,7 +1,7 @@
 # Documento de Arquitetura de Software
 
-**Versão:** v1.8 — 25/10/2026
-**Status:** macroarquitetura fechada — alocação de stack por serviço decidida em 02/09/2026 (§2.1); Período 2 implementado em `desenvolvimento`
+**Versão:** v1.12 — 28/11/2026 (versão final da Entrega 6)
+**Status:** macroarquitetura fechada — alocação de stack por serviço decidida em 02/09/2026 (§2.1); Períodos 1, 2 e 3 implementados e na `main`; release final `v0.4.0` (28/11/2026), com o refinamento do card da estante (27/11/2026)
 
 > **v1.4 (12/09/2026):** ambiente local passa a usar **Postgres local** — **removida a branch de banco por dev no Neon** (o Neon mantém só a branch de DES/HML). Decisão da equipe; reflexo em §6 e no plano §4.
 
@@ -23,6 +23,14 @@
 > - **Provedores:** cache de capas por upload assinado e pasta por ambiente (§2.5); e-mail do Brevo implementado (§2.6); push FCM ainda não implementado, previsto no Período 3 (§2.7).
 > - **Agendador:** viabilidade do `schedule` confirmada na prática (§2.4).
 > - Autorizado pelo Renato Douglas. Sem mudança de requisito, stack ou fronteira de serviço; as divergências que pedem decisão do grupo estão na §8.
+
+> **v1.9 (19/11/2026):** fluxo `lembrete.sequencia` (F-GAM-OPC) incluído na §5.2, com o REQUISITOS §7.2; 27 JSON Schemas.
+
+> **v1.10 (20/11/2026):** push FCM validado ponta a ponta: projeto Firebase `leai-ti5` criado (só FCM), `google-services.json` no secret `GOOGLE_SERVICES_JSON_BASE64` do GitHub e push de seguidor e do lembrete de sequência recebidos num emulador Android com Google Play. Falta só a credencial no Render, no deploy de fechamento do período. Reflexo em §2.7, na tabela de provedores (§6) e na §8. Sem mudança de requisito, stack ou fronteira de serviço.
+
+> **v1.11 (28/11/2026):** versão final, no fechamento do Período 3 e da Entrega 6. A recomendação algorítmica (F-REC-ALG) existe e é calculada em consulta no `social` (§3.2, item 3); o `acervo` passou a expor `v_livro_autor_recomendacao_v1`, e o `identidade`, `v_conta_moderacao_v1` (F-MOD-OPC). Contagem do DES conferida no banco em 28/11/2026: 65 tabelas e 12 VIEWs (§4.1), com o mapa de quem lê o quê atualizado (§4.2). Push FCM no ar em DES desde 24/11/2026, com a credencial no Render e demonstração num Android físico (§8). O item da estante passou a trazer `livro.tipo`, para o card abrir a página do livro certa (refinamento de 27/11/2026, `docs/api/leitura.yaml`). Sem mudança de requisito, stack ou fronteira de serviço.
+
+> **v1.12 (28/11/2026):** revisão de texto da versão final, autorizada pelo Renato Douglas: release final `v0.4.0` no status e na §6; 135 operações HTTP na §3; fila de notificações com `lembrete.sequencia` na §5.2; situação dos itens a validar atualizada e itens abertos no fechamento do Período 3 na §8. Sem mudança de requisito, stack ou fronteira de serviço.
 
 > Este documento descreve **como o sistema é construído**. O *o que* mora em `docs/orquestador/REQUISITOS.md`, que continua sendo a fonte de verdade. Em caso de conflito, o `REQUISITOS.md` vence, e a divergência segue o controle de mudança do `docs/orquestador/plano-de-projeto.md` §3.
 
@@ -90,14 +98,15 @@ O acervo permanece no PostgreSQL — e não em banco de documentos — porque é
 - O `schedule` do GitHub Actions só roda na branch default, pode atrasar (neste repositório, horas; ver abaixo) e é **desativado automaticamente após ~60 dias de inatividade do repositório** — irrelevante durante o desenvolvimento ativo, mas a verificar antes da apresentação.
 - **A viabilidade no repositório da faculdade está confirmada na prática:** o `job-inatividade.yml` roda pelo `schedule` todo dia desde 30/09/2026, com sucesso. O atraso real ficou entre 4h18 e 8h44 sobre o cron das 06:00 UTC, tolerável para jobs diários. Se as Actions forem restritas, migra-se para o cron-job.org sem mudança de desenho — o job continua sendo uma chamada HTTP a um endpoint.
 
-**Jobs existentes (25/10/2026).**
+**Jobs existentes (28/11/2026).**
 
 | Workflow | Chama | Dono |
 |---|---|---|
 | `job-inatividade.yml` | `POST /internal/jobs/inatividade` | `leitura` (RN-05) |
 | `job-exclusao-conta.yml` | `POST /internal/jobs/exclusao-conta` | `identidade` (RN-23) |
+| `job-lembrete-sequencia.yml` | `POST /internal/jobs/lembrete-sequencia` | `leitura` (RF-GAM-05) |
 
-Os dois autenticam com o segredo do agendador no header `X-Scheduler-Token`, comparado em tempo constante, e mandam `Idempotency-Key`. O `job-exclusao-conta.yml` só passa a rodar quando chegar à `main`.
+Os três autenticam com o segredo do agendador no header `X-Scheduler-Token`, comparado em tempo constante, e mandam `Idempotency-Key`. Os três rodam na `main`.
 
 **Exceção registrada:** a limpeza diária das recomendações vencidas (F-REC-P2P) é um `@Scheduled` dentro do `social`, às 04:30, e não um job do GitHub Actions. No Render gratuito, ela só roda se o serviço estiver acordado nesse horário. Ver §8.
 
@@ -110,7 +119,7 @@ Os dois autenticam com o segredo do agendador no header `X-Scheduler-Token`, com
 **Consequências aceitas.**
 
 - O *upload preset* sem restrição é vetor de abuso: a pasta de destino, os tipos permitidos e o tamanho máximo são fixados **no próprio preset**, somados à validação de tipo real, tamanho e dimensões no servidor (RNF-SEC-20).
-- Os limites vigentes do plano gratuito devem ser confirmados no período-0 (ainda em aberto em 25/10/2026, §8). Cloudflare R2 foi descartado como equivalente porque é storage puro, sem transformação nativa — resolveria o armazenamento, mas não a razão pela qual o Cloudinary foi escolhido.
+- Os limites vigentes do plano gratuito devem ser confirmados no período-0 (ainda em aberto no fechamento, em 28/11/2026, §8). Cloudflare R2 foi descartado como equivalente porque é storage puro, sem transformação nativa — resolveria o armazenamento, mas não a razão pela qual o Cloudinary foi escolhido.
 
 **Como ficou implementado (25/10/2026).** Dev e DES usam o mesmo cloud.
 
@@ -147,6 +156,8 @@ No `leai_capas`, a pasta é dinâmica (`asset_folder`): não entra no `public_id
 
 **Situação em 08/11/2026:** o FCM está implementado no código pela F-NOT-OPC. O `social` envia depois do commit da notificação, idempotente por `(notificacao, dispositivo)` na tabela `envio_push`, com retry e circuit breaker; sem a variável `FIREBASE_CREDENTIALS_JSON` o envio fica desativado. **Falta** o projeto Firebase, o `google-services.json` no app e a validação em dispositivo Android real. A entrega em tempo real das notificações in-app continua por SSE (§5.1), nas duas plataformas, com o app aberto.
 
+**Situação em 20/11/2026:** o projeto Firebase `leai-ti5` existe, com o app Android `br.com.leai.mobile` e a conta de serviço conferidos por `code/scripts/push/verificar-firebase.mjs`. O `google-services.json` está no secret `GOOGLE_SERVICES_JSON_BASE64` do GitHub, lido pelo job `apk` do CI na `main`. O push foi validado contra os serviços locais num emulador Android 16 com Google Play: o de novo seguidor e o lembrete de sequência (`lembrete.sequencia`, F-GAM-OPC) chegam com o app em segundo plano, e o toque abre o item. **Falta** `FIREBASE_CREDENTIALS_JSON` no `leai-social` do Render, no deploy de fechamento do período, e repetir a demonstração em DES num aparelho físico.
+
 ---
 
 ## 3. Decomposição em serviços
@@ -171,7 +182,7 @@ Cinco pontos de acoplamento que a divisão deixa implícitos são fechados aqui:
    - o consumidor usa o evento só como aviso: trava o livro com `pg_advisory_xact_lock`, relê a nota atual em `leitura.v_nota_publicacao_v1` e grava a projeção individual (`nota_leitor_projecao`) e o agregado (`nota_livro_agregada`). O `backfill:notas` e o consumidor de `conta.excluida` usam a mesma trava;
    - a página calcula média, contagem e distribuição sobre a projeção individual, numa consulta só, para arredondar uma vez. O agregado continua mantido, como contrato da F-CONTA-2, mas a página não o lê;
    - a consistência é eventual: com as retentativas do consumidor, a nota pode levar uns 22 s para aparecer, e os clientes reconsultam em silêncio depois da escrita.
-3. **A recomendação algorítmica é hospedada em `social`** (§10.7 do `REQUISITOS.md`), lendo *views* expostas por `leitura` (estante, nota), `identidade` (seguir) e `acervo` (assunto). É onde já vivem as recomendações P2P e o feed. A algorítmica é do Período 3 (F-REC-ALG) e ainda não existe; só a P2P está implementada.
+3. **A recomendação algorítmica é hospedada em `social`** (§10.7 do `REQUISITOS.md`), lendo *views* expostas por `leitura` (estante, nota), `identidade` (seguir) e `acervo` (assunto). É onde já vivem as recomendações P2P e o feed. A algorítmica entrou no Período 3 (F-REC-ALG) e é **calculada em consulta**, sem tabela derivada e sem evento: as seções "Quem você segue leu" e "Do seu gosto" juntam `acervo.v_livro_recomendacao_v1` e `acervo.v_livro_autor_recomendacao_v1` (série, autor e assuntos), `leitura.v_estante_publica_v1` e `leitura.v_nota_publicacao_v1`, e o seguimento e o perfil do `identidade`, que respeita o opt-out do leitor. O que o `social` grava é só o descarte (`sugestao_descartada`) e o descarte em lote das recomendações recebidas de um livro (RN-22).
 4. **O feed guarda snapshot no evento de atividade** — nome do usuário, título e capa do livro no momento — em vez de hidratar por *join* a cada scroll. O feed é o caminho mais lido do app e não deve compor três serviços por requisição, ainda mais com o *cold start* do Render. **Divergência registrada na F-AVA, pendente de decisão do grupo:** o feed lê `leitura.v_resenha_publicacao_v1` e `leitura.v_nota_publicacao_v1` para mostrar a resenha e a nota atuais.
 5. **A moderação remove conteúdo de `leitura` por chamada síncrona do `social`** (F-MOD). A denúncia e o painel vivem no `social`, mas a resenha e a frase são do `leitura`. O `social` chama `POST /internal/moderacao/{resenhas|frases}/{id}/remocao` no `leitura`, e o `leitura` publica `resenha.excluida` pela própria outbox. Foi escolhido HTTP direto, e não evento ou saga, porque o administrador precisa da confirmação da remoção. É a **única chamada síncrona entre serviços** do sistema (§5.1).
 
@@ -191,7 +202,7 @@ A persistência usa, em cada ambiente, **um projeto PostgreSQL no Neon** (RNF-AR
 
 A baseline física foi aplicada no Neon em 16/09/2026, com **59 tabelas de domínio e 9 VIEWs de contrato**. Flyway versiona `identidade`/`social`; Drizzle versiona `acervo`/`leitura`. Essa implantação não declara as features funcionais: código de domínio, clientes e mensageria seguem os status dos respectivos arquivos de feature.
 
-**Situação em 25/10/2026: 62 tabelas e 10 VIEWs.** Sobre a baseline entraram as quatro tabelas de recibo `mensagem_processada` (P0-MSG), a `acervo.autor_chave_unificada` (F-ACV-INGESTAO) e a VIEW `leitura.v_reacao_resenha_v1` (F-AVA-2). Saíram `leitura.estatistica_anual` e `leitura.estatistica_usuario`, porque a F-STA passou a calcular tudo dos baldes mensais.
+**No fechamento do Período 2 (25/10/2026): 62 tabelas e 10 VIEWs.** Sobre a baseline entraram as quatro tabelas de recibo `mensagem_processada` (P0-MSG), a `acervo.autor_chave_unificada` (F-ACV-INGESTAO) e a VIEW `leitura.v_reacao_resenha_v1` (F-AVA-2). Saíram `leitura.estatistica_anual` e `leitura.estatistica_usuario`, porque a F-STA passou a calcular tudo dos baldes mensais.
 
 | Serviço | Tabelas | VIEWs |
 |---|---|---|
@@ -199,6 +210,15 @@ A baseline física foi aplicada no Neon em 16/09/2026, com **59 tabelas de domí
 | `acervo` | 17 | 2 |
 | `leitura` | 19 | 4 |
 | `social` | 16 | 2 |
+
+**Situação no fechamento do Período 3, conferida no banco de DES em 28/11/2026: 65 tabelas e 12 VIEWs.** Entraram as tabelas do push (`dispositivo_push` e `envio_push`, F-NOT-OPC), a do comando de conta (F-MOD-OPC) e as VIEWs `identidade.v_conta_moderacao_v1` (F-MOD-OPC) e `acervo.v_livro_autor_recomendacao_v1` (F-REC-ALG); a `acervo.v_livro_recomendacao_v1`, prevista desde a baseline, passou a ser lida.
+
+| Serviço | Tabelas | VIEWs |
+|---|---|---|
+| `identidade` | 11 | 3 |
+| `acervo` | 17 | 3 |
+| `leitura` | 19 | 4 |
+| `social` | 18 | 2 |
 
 As migrations posteriores à baseline estão no [`DER.md`](../diagramas/DER.md). A busca do `acervo` usa as extensões `pg_trgm` e `unaccent`, instaladas no schema `public` pela migration `0004`.
 
@@ -212,13 +232,13 @@ A separação lógica só se sustenta com uma disciplina de acesso:
 
 Sem essa regra, o schema por serviço degenera em banco compartilhado e a divisão em microsserviços perde o sentido. Com ela, o encapsulamento é preservado e os *joins* legítimos continuam possíveis dentro do mesmo cluster.
 
-Cada spec OpenAPI lista as VIEWs que o serviço expõe em `x-database-contracts`. Quem lê o quê, em 25/10/2026:
+Cada spec OpenAPI lista as VIEWs que o serviço expõe em `x-database-contracts`. Quem lê o quê, em 28/11/2026:
 
 | Consumidor | VIEWs que lê |
 |---|---|
 | `acervo` | de `identidade`, perfil e seguimento; de `leitura`, estante, nota, reação e resenha; de `social`, `v_atividade_livro_pessoal_v1` e `v_lista_livro_pessoal_v1` (acesso ao livro pessoal, RN-15) |
 | `leitura` | `acervo.v_livro_referencia_v1`; de `identidade`, perfil e seguimento; de `social`, `v_atividade_livro_pessoal_v1` e `v_lista_livro_pessoal_v1` (resenhas, reações e frases de livro pessoal, RN-15) |
-| `social` | `acervo.v_livro_referencia_v1`; de `identidade`, perfil e seguimento; de `leitura`, `v_estante_publica_v1`, `v_nota_publicacao_v1` e `v_resenha_publicacao_v1` |
+| `social` | de `acervo`, `v_livro_referencia_v1` e, para a recomendação algorítmica, `v_livro_recomendacao_v1` e `v_livro_autor_recomendacao_v1`; de `identidade`, perfil, seguimento e `v_conta_moderacao_v1` (painel de suspensão); de `leitura`, `v_estante_publica_v1`, `v_nota_publicacao_v1` e `v_resenha_publicacao_v1` |
 | `identidade` | nenhuma |
 
 Se os serviços passarem a usar roles de banco separados, cada consumidor vai precisar de `GRANT USAGE` no schema e `GRANT SELECT` na VIEW, e esse GRANT não pode ir na migration do consumidor, porque os objetos são do dono do schema.
@@ -247,7 +267,7 @@ Fora do PostgreSQL, o sistema usa o **Firebase apenas para FCM** (§2.7). Nenhum
 
 ### 5.1 Síncrono
 
-Os clientes consomem os serviços por **HTTP/JSON**. Cada serviço publica seu contrato em **OpenAPI 3.0.3** (RNF-ARQ-03), versionado em `docs/api/<servico>.yaml` e agregado num Swagger UI único (plano §8). Cada operação identifica se está implementada ou planejada; existir no spec não significa existir no runtime. Em 17/09/2026, os quatro contratos consolidados somavam 66 operações. **Em 25/10/2026 são 117, todas implementadas:** 24 em `identidade`, 15 em `acervo`, 45 em `leitura` e 33 em `social`. Operações que confirmam ao autor — status na estante, progresso, nota, resenha — são **síncronas**; o evento é publicado **depois** da escrita confirmada (§7.2 do `REQUISITOS.md`).
+Os clientes consomem os serviços por **HTTP/JSON**. Cada serviço publica seu contrato em **OpenAPI 3.0.3** (RNF-ARQ-03), versionado em `docs/api/<servico>.yaml` e agregado num Swagger UI único (plano §8). Cada operação identifica se está implementada ou planejada; existir no spec não significa existir no runtime. Em 17/09/2026, os quatro contratos consolidados somavam 66 operações. Ao fim do Período 2 (25/10/2026) eram 117. **Na versão final (`v0.4.0`, 28/11/2026) são 135, todas implementadas:** 28 em `identidade`, 15 em `acervo`, 48 em `leitura` e 44 em `social`, conferidas no runtime de DES na revalidação do ATAM (`docs/8.avaliacao_arquitetura.md` §8.10). Operações que confirmam ao autor — status na estante, progresso, nota, resenha — são **síncronas**; o evento é publicado **depois** da escrita confirmada (§7.2 do `REQUISITOS.md`).
 
 **Rotas internas.** Não são chamadas pelos clientes e não usam o JWT do usuário; cada uma exige um segredo de serviço num header próprio, comparado em tempo constante:
 
@@ -277,14 +297,15 @@ Os fluxos assíncronos de `REQUISITOS.md` §7.2 e seus serviços produtores/cons
 | **Estatísticas, desafios e streak** | `progresso.registrado`, `leitura.finalizada` | leitura | leitura |
 | **Exclusão definitiva de conta** | `conta.excluida` | identidade | leitura, social, acervo |
 | **Recomendação recebida** | `recomendacao.recebida` | social | social |
+| **Lembrete de sequência** | `lembrete.sequencia` | leitura (job diário) | social (+ FCM em Android) |
 
 `livro.adicionado_a_estante` passa a ter dois consumidores: `acervo`, para cache de capa, e `social`, para remover recomendações recebidas do livro. O cache de capas ouve também `leitura.iniciada`, porque iniciar a leitura de um livro fora da estante o põe nela sem publicar `livro.adicionado_a_estante`.
 
-`resenha.excluida` também sai da remoção pela moderação (§3.2, item 5). Fica planejado só `lembrete.sequencia`, do Período 3 (F-GAM-OPC), ainda sem schema.
+`resenha.excluida` também sai da remoção pela moderação (§3.2, item 5). `lembrete.sequencia` (F-GAM-OPC, 19/11/2026) sai do job diário do `leitura` (§2.4) com `eventId` derivado de leitor e dia local, então reexecutar o job no mesmo dia não duplica.
 
 #### Contrato canônico
 
-Os contratos assíncronos ficam em `docs/mensageria/`: `README.md`, catálogo e JSON Schemas Draft 2020-12. O conjunto inicial possuía **22 schemas**: envelope, tipos comuns, `ping.teste` e 19 eventos de negócio produzidos no Período 1. **Em 25/10/2026 são 26**, com os quatro eventos do Período 2: `usuario.mencionado`, `recomendacao.recebida`, `conta.excluida` e `resenha.curtida`. Eventos de períodos futuros recebem schema quando sua feature produtora entrar; não se cria fila acumuladora antes de existir consumidor.
+Os contratos assíncronos ficam em `docs/mensageria/`: `README.md`, catálogo e JSON Schemas Draft 2020-12. O conjunto inicial possuía **22 schemas**: envelope, tipos comuns, `ping.teste` e 19 eventos de negócio produzidos no Período 1. **Em 25/10/2026 são 26**, com os quatro eventos do Período 2: `usuario.mencionado`, `recomendacao.recebida`, `conta.excluida` e `resenha.curtida`. **Em 19/11/2026 são 27**, com `lembrete.sequencia` (F-GAM-OPC), e esse é o número da versão final. Eventos de períodos futuros recebem schema quando sua feature produtora entrar; não se cria fila acumuladora antes de existir consumidor.
 
 O consumidor novo recupera, por backfill, o que aconteceu antes da sua fila existir. Na prática ficaram três regimes:
 
@@ -318,14 +339,14 @@ Todo evento usa o envelope v1:
 | `leai.events.social` | `topic` | social |
 | `leai.dead-letter` | `direct` | DLQs |
 
-A routing key é o `type` exato. Cada fila possui `<fila>.dlq` ligada a `leai.dead-letter` pela routing key do nome da fila. `leai.p0.ping`/`.dlq` existem apenas para a prova técnica entre stacks. As filas de negócio em 25/10/2026:
+A routing key é o `type` exato. Cada fila possui `<fila>.dlq` ligada a `leai.dead-letter` pela routing key do nome da fila. `leai.p0.ping`/`.dlq` existem apenas para a prova técnica entre stacks. As filas de negócio na versão final (28/11/2026):
 
 | Fila | Exchange(s) | Routing keys | Período |
 |---|---|---|---|
 | `leai.acervo.importacao` | `leai.events.acervo` | `livro.importacao_solicitada` | 1 |
 | `leai.acervo.sinopse` | `leai.events.acervo` | `livro.pagina_aberta` | 1 |
 | `leai.social.feed` | `leai.events.leitura` | os quatro `leitura.*` do feed, `resenha.publicada`, `resenha.excluida` | 1 |
-| `leai.social.notificacoes` | `identidade`, `social` e `leitura` | os eventos de notificação da tabela acima | 1 (ampliada no 2) |
+| `leai.social.notificacoes` | `identidade`, `social` e `leitura` | os eventos de notificação da tabela acima | 1 (ampliada no 2 e no 3, com `lembrete.sequencia`) |
 | `leai.acervo.notas` | `leai.events.leitura` | `nota.alterada` | 2 |
 | `leai.acervo.capas` | `leai.events.leitura` | `livro.adicionado_a_estante`, `leitura.iniciada` | 2 |
 | `leai.leitura.metricas` | `leai.events.leitura` | `progresso.registrado`, `leitura.finalizada` | 2 |
@@ -356,14 +377,14 @@ Timeout e retentativa com backoff em toda chamada externa, com circuit breaker (
 | Mensageria | CloudAMQP (RabbitMQ) | gratuito | uma instância por ambiente: DES/HML `Le-ai-oregon` (Oregon) e desenvolvimento `Le-ai` (São Paulo); limite de conexões — uma por serviço |
 | Imagens | Cloudinary | gratuito | transformação por URL + cache de capas; um cloud para os dois ambientes, com pasta de capas por ambiente (§2.5) |
 | E-mail transacional | Brevo | gratuito | 300 e-mails/dia |
-| Push (Android) | Firebase Cloud Messaging | gratuito | somente FCM; ainda não implementado (Período 3) |
+| Push (Android) | Firebase Cloud Messaging | gratuito | somente FCM; projeto `leai-ti5`, implementado na F-NOT-OPC (§2.7) |
 | Agendador de jobs | GitHub Actions (`schedule`) | gratuito | fallback cron-job.org; funcionando no repo da faculdade desde 30/09/2026 |
 | CI/CD | GitHub Actions | gratuito | lint, build, testes, deploy a partir de `main` |
 
 Ambientes conforme o plano §4:
 - **local:** banco e broker de desenvolvimento, em São Paulo; testes de integração em Postgres descartável;
 - **DES/HML:** branch `main`, deploy a cada merge, com banco e broker próprios em Oregon;
-- **PROD:** tag `vX.Y.Z`, a partir de 24/11.
+- **PROD:** tag `vX.Y.Z`, a partir de 24/11. Releases publicadas: `v0.1.0` (Período 1), `v0.2.0` e `v0.2.1` (Período 2), `v0.3.0` (Período 3, 24/11/2026) e `v0.4.0` (versão final, 28/11/2026, com o refinamento do card da estante), cada uma com o APK Android anexado.
 
 As migrations aplicadas localmente só alteram o banco de desenvolvimento; o DES/HML as recebe no deploy da `main`. Deploy só a partir de código versionado, por pipeline automatizado (RNF-SEC-34). Segredos por variável de ambiente e GitHub Secrets, nunca versionados (RNF-SEC-11).
 
@@ -396,13 +417,13 @@ Nenhuma decisão remove requisito do escopo. As duas que o `REQUISITOS.md` marca
 
 ### Itens a validar ou decidir no período-0
 
-Situação em 25/10/2026:
+Situação no fechamento (28/11/2026):
 
 | Item | Situação |
 |---|---|
 | Viabilidade do GitHub Actions `schedule` no repositório do GitHub Classroom (P-08) | **confirmada na prática:** `job-inatividade.yml` roda todo dia desde 30/09/2026; os arquivos de P0-MSG e F-EST ainda a registram como não confirmada |
 | Limites vigentes dos planos gratuitos de Cloudinary, CloudAMQP, Brevo e Neon | **em aberto:** nenhum arquivo registra a conferência. Medido só o tamanho do acervo no Neon, cerca de 11 MB |
-| Emissão de push FCM em dispositivo Android real de demonstração (P-04) | código pronto na F-NOT-OPC; **validação pendente** do projeto Firebase, do `google-services.json` e do aparelho real |
+| Emissão de push FCM em dispositivo Android real de demonstração (P-04) | **validado em DES num Android físico em 24/11/2026**, com o APK da `v0.3.0` e a credencial `FIREBASE_CREDENTIALS_JSON` no `leai-social` do Render (antes, em emulador com Google Play, em 20/11/2026) |
 
 ### Divergências e itens abertos no fechamento do Período 2
 
@@ -419,3 +440,17 @@ Registrados nos arquivos das features. Os que pedem decisão do grupo não foram
 | Canal SSE sem validação no Render | F-NOT-2 | pendente, depende do merge na `main` |
 | O dispatcher começa a publicar antes de as filas serem declaradas, e um evento publicado nesse intervalo se perde | F-ACV-BUSCA (defeito do runtime de P0-MSG) | só acontece com backlog na primeira subida; correção sugerida: esperar a topologia dos consumidores antes de despachar |
 | Uma queda de rede derruba o processo do `acervo` e do `leitura` quando o driver `pg` emite erro sem ouvinte | F-ACV-DESCOBERTA | levado a P0-INFRA; no Render, cada oscilação de rede reiniciaria o serviço |
+
+### Itens abertos no fechamento do Período 3 (28/11/2026)
+
+Registrados nos arquivos das features e no ATAM. Nenhum impede a entrega; os que pedem decisão ou ação do grupo seguem abertos:
+
+| Item | Origem | Situação |
+|---|---|---|
+| Suspender e reativar conta não foi exercitado em DES | F-MOD-OPC | depende da senha do administrador de DES; o fluxo tem testes de integração e foi conferido no ambiente local |
+| O lembrete de sequência ainda não foi visto chegar em DES | F-GAM-OPC | o push do lembrete chegou num emulador Android em 20/11/2026; em DES, o job roda todo dia com `elegiveis: 0`, e falta uma conta que tenha lido na véspera e não no dia |
+| Descarte em lote das recomendações não exercitado em DES | F-REC-ALG | exige três descartes do mesmo livro com recomendações restantes, o que a massa de demonstração não tem |
+| Recarga real do dump da OpenLibrary não executada | F-ACV-OPC | o script existe e é testado; rodar a recarga é decisão do grupo |
+| Specs gerados em runtime sem os códigos de erro dos YAMLs, e o job do lembrete com 201 no runtime e 200 no YAML | ATAM, C-06 (R-02) | divergência de documentação, sem efeito no comportamento |
+| Cold start dos serviços Spring acima do timeout de 90 s dos clientes | ATAM, C-04 (R-01) | risco principal do plano gratuito do Render; o aviso de servidor iniciando (RNF-ERR-09) cobre a espera, mas o primeiro acesso ainda falha depois de 90 s |
+| 28 lacunas de teste abertas, cada uma com dono | plano de testes §9.8 | registradas; não bloqueiam a release |

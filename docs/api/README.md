@@ -9,7 +9,7 @@ Um contrato OpenAPI 3.0.3 por serviço:
 
 ## Estado do contrato
 
-Em 25/10/2026, com o Período 2 implementado, as 117 operações dos quatro contratos estão implementadas (24 em `identidade`, 15 em `acervo`, 45 em `leitura` e 33 em `social`). O que ainda aparece como planejado pertence ao Período 3, como o evento `lembrete.sequencia` em `social.yaml`. `x-implementation-status` ou `x-contract-status` diferencia esses estados; a presença de uma rota no spec não declara que o código existe.
+Na versão final (`v0.4.0`, 28/11/2026), com os Períodos 1 a 3 implementados, os quatro contratos somam 135 operações, todas implementadas: 28 em `identidade`, 15 em `acervo`, 48 em `leitura` e 44 em `social`. Nenhuma operação está como planejada. Ao fim do Período 2 (25/10/2026) eram 117; o Período 3 acrescentou 18: o calendário da sequência e o job do lembrete (F-GAM-OPC), o histórico de janelas de desafio (F-DSF-OPC), as preferências e os dispositivos de push (F-NOT-OPC), a suspensão e a reativação de conta, no `social` e nas rotas internas do `identidade` (F-MOD-OPC), e as sugestões, o descarte em lote e o `PATCH /me/perfil` do opt-out (F-REC-ALG). A seção 8.10 da avaliação da arquitetura conferiu as 135 no runtime de DES. `x-implementation-status` ou `x-contract-status` diferencia esses estados; a presença de uma rota no spec não declara que o código existe.
 
 Na implementação, o spec exposto em runtime (`/v3/api-docs` no Spring ou `@nestjs/swagger` no NestJS) deve permanecer equivalente ao arquivo commitado. A feature só troca o estado de `planned` após implementar e testar a operação.
 
