@@ -121,3 +121,17 @@ Realizado HTML estático dos quatro contratos OpenAPI (Redoc), com gerador de um
 Realizado execução do CI atualizada no plano de testes depois do merge dos testes das lacunas: 4.217 testes verdes
 Realizado correção da suspensão de conta: o registro e a exclusão de progresso passam a recusar conta suspensa, com teste
 Realizado rascunho do relatório de encerramento e planos do ATAM em DES e das telas reais da solução
+Realizado avaliação da arquitetura (ATAM) com os seis cenários medidos, cinco em DES e o de mensageria no ambiente local, com scripts, evidências e revisão independente
+Realizado telas reais do sistema na seção de solução: 93 capturas da web e do app, dos Períodos 1 a 3
+Realizado lista de riscos do projeto, com versão em PDF para entrega
+Realizado plano de comunicação do projeto, com versão em PDF para entrega
+
+### Semana 4 (25/11 - 01/12)
+
+Realizado status finais das features do Período 3 e casos de teste da F-REC-ALG no plano de testes, com as lacunas L-45 a L-48
+Realizado refinamento da estante: capa e título do card abrem a página do livro, na web e no app, com `livro.tipo` no leitura, testes e conferência em DES
+Realizado fechamento da Sprint 6 e do Período 3, Documento de Arquitetura v1.11 e plano de testes final, com 4.489 testes verdes no CI
+Realizado release final v0.4.0 no GitHub, com o APK Android
+Realizado revalidação do ATAM na v0.4.0 e validação dos fluxos do Período 3 em DES pela API, com o relatório do ATAM atualizado em .docx e .pdf
+Realizado revisão final dos textos para a v0.4.0: Documento de Arquitetura v1.12, documentos derivados, READMEs e sete telas novas capturadas em DES
+Realizado termo de encerramento do projeto no template da disciplina, com as versões em .docx e .pdf e o gerador do .docx
