@@ -153,6 +153,20 @@ Ficaram ainda estas pendências registradas: a suspensão de conta não foi exer
 9. **Testes junto com a funcionalidade.** Exigir testes no Definition of Done de cada funcionalidade fez a suíte crescer com o produto, até os 4.489 testes da versão final, e deu segurança para integrar o trabalho de cinco pessoas.
 10. **Plano gratuito tem custo técnico.** O custo financeiro foi zero, mas os serviços hibernam, e os serviços Spring levam cerca de três minutos para acordar, acima do tempo de espera dos clientes. A escolha da stack precisa considerar onde o sistema vai rodar.
 
+## 5. Aprovação
+
+> Bloco de aprovação acrescentado ao template da disciplina, no mesmo formato do item 5 do TAP nº 01, assinado pelos cinco integrantes.
+
+Os integrantes abaixo declaram encerrado o projeto Lê Ai, com as entregas, os resultados e as pendências registrados neste termo.
+
+| Nome | Papel no projeto | Data | Assinatura |
+| --- | --- | --- | --- |
+| Vicenzo Fonseca de Mello Souza | Gerente do projeto | | |
+| Renato Douglas Nascimento Silva de Oliveira | Desenvolvedor full-stack | | |
+| Henrique Moreira Gomes de Carvalho | Desenvolvedor full-stack | | |
+| Kayke Emanoel de Souza Santos | Desenvolvedor full-stack | | |
+| Ana Luiza de Freitas Rodrigues | Desenvolvedora full-stack | | |
+
 ## Controle de versões
 
 Mudança começa neste `.md` e é repetida no `.docx` e no `.pdf` na mesma passada.
@@ -161,3 +175,4 @@ Mudança começa neste `.md` e é repetida no `.docx` e no `.pdf` na mesma passa
 | --- | --- | --- | --- |
 | 1.0 | 28/11/2026 | Renato Douglas Nascimento Silva de Oliveira | Versão inicial no template da disciplina, com a release final `v0.4.0`. |
 | 1.1 | 28/11/2026 | Renato Douglas Nascimento Silva de Oliveira | Versão completa: linha de base do TAP, escopo, marcos, custos, riscos e requisitos de qualidade em tabelas. Incorpora o conteúdo da versão do Trabalho Interdisciplinar (solução técnica, ATAM, contribuições e lições) e passa a ser o único termo de encerramento do projeto. |
+| 1.2 | 30/11/2026 | Renato Douglas Nascimento Silva de Oliveira | Bloco de aprovação (seção 5) com o nome, o papel, a data e a assinatura dos cinco integrantes. |

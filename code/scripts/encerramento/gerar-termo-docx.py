@@ -44,7 +44,8 @@ def titulo_centro(texto, size=28):
 
 
 def secao(texto):
-    return ('<w:p><w:pPr><w:pStyle w:val="ListParagraph"/><w:keepNext/>'
+    quebra = '<w:pageBreakBefore/>' if texto.startswith('Aprovação') else ''  # assinaturas numa página só
+    return ('<w:p><w:pPr><w:pStyle w:val="ListParagraph"/><w:keepNext/>' + quebra +
             '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>'
             f'<w:spacing w:before="240" w:after="120"/><w:contextualSpacing w:val="0"/>{rpr(True)}</w:pPr>{runs(texto, bold=True)}</w:p>')
 
@@ -93,6 +94,10 @@ def descarregar_tabela():
     # peso pelo texto mais longo da coluna, mas nunca menor que a maior palavra (evita quebrar datas)
     pesos = [max(12, max(len(w) for r in dados for w in limpo(r[i] if i < len(r) else '').split() or ['']) * 7 // 5 + 6,
                  min(60, max(len(limpo(r[i] if i < len(r) else '')) for r in dados))) for i in range(n)]
+    assinatura = [limpo(c).strip() == 'Assinatura' for c in dados[0]]
+    if any(assinatura):  # espaço para assinar e para a data por extenso (dd/mm/aaaa)
+        pesos = [max(p, 40) if a else max(p, 18) if limpo(c).strip() == 'Data' else p
+                 for p, a, c in zip(pesos, assinatura, dados[0])]
     larguras = [int(LARGURA * p / sum(pesos)) for p in pesos]
     larguras[-1] += LARGURA - sum(larguras)
     bordas = ''.join(f'<w:{b} w:val="single" w:sz="4" w:space="0" w:color="808080"/>'
@@ -103,7 +108,8 @@ def descarregar_tabela():
            + ''.join(f'<w:gridCol w:w="{w}"/>' for w in larguras) + '</w:tblGrid>')
     for i, r in enumerate(dados):
         cab = i == 0
-        xml += ('<w:tr>' + ('<w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>' if cab else '<w:trPr><w:cantSplit/></w:trPr>')
+        altura = '<w:trHeight w:val="850"/>' if any(assinatura) and not cab else ''
+        xml += ('<w:tr>' + ('<w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>' if cab else f'<w:trPr><w:cantSplit/>{altura}</w:trPr>')
                 + ''.join(celula(r[j] if j < len(r) else '', larguras[j], cab, direita[j]) for j in range(n)) + '</w:tr>')
     corpo.append(xml + '</w:tbl>')
     corpo.append(par('', after=60))

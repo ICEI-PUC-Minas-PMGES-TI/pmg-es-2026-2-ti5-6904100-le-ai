@@ -147,7 +147,7 @@ traz a solução técnica, a avaliação da arquitetura e dez lições aprendida
 | --- | --- |
 | [`termo_de_encerramento_do_projeto.md`](termo_de_encerramento_do_projeto.md) | **Versão canônica**, com o controle de versões. Toda alteração começa aqui. |
 | [`termo_de_encerramento_do_projeto.docx`](termo_de_encerramento_do_projeto.docx) | Template da disciplina preenchido. **Derivado** do `.md`, gerado por [`code/scripts/encerramento/`](../../code/scripts/encerramento/README.md). |
-| [`termo_de_encerramento_do_projeto.pdf`](termo_de_encerramento_do_projeto.pdf) | Versão para entrega, em A4. **Derivado** do `.docx`. |
+| [`termo_de_encerramento_do_projeto.pdf`](termo_de_encerramento_do_projeto.pdf) | Versão para entrega e coleta de assinaturas, em A4, com o bloco de aprovação dos cinco integrantes na última página. **Derivado** do `.docx`. |
 
 > Pendência: as lições aprendidas foram tiradas do que está registrado no repositório (atas, PRs,
 > plano de testes e ATAM). O grupo confirma ou ajusta antes da entrega.

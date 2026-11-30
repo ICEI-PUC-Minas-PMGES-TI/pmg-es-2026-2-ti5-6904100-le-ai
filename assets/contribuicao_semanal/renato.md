@@ -136,3 +136,4 @@ Realizado revalidação do ATAM na v0.4.0 e validação dos fluxos do Período 3
 Realizado revisão final dos textos para a v0.4.0: Documento de Arquitetura v1.12, documentos derivados, READMEs e sete telas novas capturadas em DES
 Realizado termo de encerramento do projeto no template da disciplina, com as versões em .docx e .pdf e o gerador do .docx
 Realizado atas das reuniões de 10/11, 17/11 e 24/11, com as versões em .docx e .pdf para assinatura
+Realizado bloco de aprovação no termo de encerramento, com as assinaturas dos cinco integrantes, e gerador do .docx com página e linhas próprias para assinar
