@@ -135,3 +135,4 @@ Realizado release final v0.4.0 no GitHub, com o APK Android
 Realizado revalidação do ATAM na v0.4.0 e validação dos fluxos do Período 3 em DES pela API, com o relatório do ATAM atualizado em .docx e .pdf
 Realizado revisão final dos textos para a v0.4.0: Documento de Arquitetura v1.12, documentos derivados, READMEs e sete telas novas capturadas em DES
 Realizado termo de encerramento do projeto no template da disciplina, com as versões em .docx e .pdf e o gerador do .docx
+Realizado atas das reuniões de 10/11, 17/11 e 24/11, com as versões em .docx e .pdf para assinatura
