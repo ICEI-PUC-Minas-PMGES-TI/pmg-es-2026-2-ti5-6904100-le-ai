@@ -117,3 +117,16 @@ Realizado sugestões, descarte e pergunta de descarte em lote na web (F-REC-ALG)
 Realizado sugestões, descarte e pergunta de descarte em lote no app (F-REC-ALG)
 Realizado opção de usar as leituras em sugestões nas Configurações, na web e no app (F-REC-ALG)
 Realizado PR #68 da F-REC-ALG para a desenvolvimento, com CI verde
+Realizado testes do identidade para exclusão de conta, RN-08 unitário, CORS e 401 das rotas da conta (E6-02)
+Realizado testes do social para as lacunas de listas e o consumo real de conta.excluida (E6-02)
+Realizado teste do acervo conferindo a DLQ no consumo de conta.excluida (L-15)
+Realizado testes da web para listas, exclusão de conta e política de privacidade (E6-02)
+Realizado testes do app para tempo esgotado, livro pessoal pela lista e texto da política (E6-02)
+Realizado casos e lacunas da E6-02 no plano de testes
+
+### Semana 4 (25/11 - 01/12)
+
+Realizado vídeo de pitch do projeto, com demonstração do app gravada no emulador e da web, narrado pelo grupo
+Realizado slides da apresentação em sala, com 12 slides e telas reais do app e da web
+Realizado roteiros de fala do vídeo e da apresentação
+Realizado publicação do vídeo na main
