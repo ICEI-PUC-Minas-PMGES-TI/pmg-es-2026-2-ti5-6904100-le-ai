@@ -1,6 +1,6 @@
 # Divulgação do Projeto
 
-Artefatos de divulgação previstos:
+Artefatos de divulgação:
 
-- [`presentation/`](presentation/): slides da apresentação do projeto, ainda pendentes.
-- [`video/`](video/): vídeo de apresentação do projeto, ainda pendente.
+- [`presentation/`](presentation/): slides da apresentação final em sala.
+- [`video/`](video/): vídeo de pitch do projeto.
